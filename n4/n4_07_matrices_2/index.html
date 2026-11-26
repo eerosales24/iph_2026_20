@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+    <title></title>
+    <link rel="stylesheet" href="dist/reveal.css" />
+    <link rel="stylesheet" href="dist/theme/iph.css" id="theme" />
+    <link rel="stylesheet" href="plugin/highlight/spyder.css" />
+	<link rel="stylesheet" href="css/layout.css" />
+	<link rel="stylesheet" href="plugin/customcontrols/style.css">
+
+
+
+    <script defer src="dist/fontawesome/all.min.js"></script>
+
+	<script type="text/javascript">
+		var forgetPop = true;
+		function onPopState(event) {
+			if(forgetPop){
+				forgetPop = false;
+			} else {
+				parent.postMessage(event.target.location.href, "app://obsidian.md");
+			}
+        }
+		window.onpopstate = onPopState;
+		window.onmessage = event => {
+			if(event.data == "reload"){
+				window.document.location.reload();
+			}
+			forgetPop = true;
+		}
+
+		function fitElements(){
+			const itemsToFit = document.getElementsByClassName('fitText');
+			for (const item in itemsToFit) {
+				if (Object.hasOwnProperty.call(itemsToFit, item)) {
+					var element = itemsToFit[item];
+					fitElement(element,1, 1000);
+					element.classList.remove('fitText');
+				}
+			}
+		}
+
+		function fitElement(element, start, end){
+
+			let size = (end + start) / 2;
+			element.style.fontSize = `${size}px`;
+
+			if(Math.abs(start - end) < 1){
+				while(element.scrollHeight > element.offsetHeight){
+					size--;
+					element.style.fontSize = `${size}px`;
+				}
+				return;
+			}
+
+			if(element.scrollHeight > element.offsetHeight){
+				fitElement(element, start, size);
+			} else {
+				fitElement(element, size, end);
+			}		
+		}
+
+
+		document.onreadystatechange = () => {
+			fitElements();
+			if (document.readyState === 'complete') {
+				if (window.location.href.indexOf("?export") != -1){
+					parent.postMessage(event.target.location.href, "app://obsidian.md");
+				}
+				if (window.location.href.indexOf("print-pdf") != -1){
+					let stateCheck = setInterval(() => {
+						clearInterval(stateCheck);
+						window.print();
+					}, 250);
+				}
+			}
+	};
+
+
+        </script>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides"><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### <i class="fas fa-award"></i> IP Honores
+
+ ####  *Matrices 2*
+
+[Eduardo Rosales](mailto:ee.rosales24@uniandes.edu.co)
+
+Departamento de Ingeniería de Sistemas y Computación
+
+Universidad de los Andes
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Explorar alrededor de una casilla (1/3)
+
+- Muchos problemas revisan los **vecinos** de una casilla:
+	- ¿Hay un 1 al lado? 
+	- ¿Cuánto suman el de arriba y el de abajo? 
+	- ¿Qué hay en sus diagonales?
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Explorar alrededor de una casilla (2/3)
+
+- Estudiemos 2 formas básicas de explorar:
+	- **En cruz**: 
+		- arriba
+		- abajo
+		- izquierda
+		- derecha
+	- **En diagonal**: 
+		- superior izquierda
+		- superior derecha
+		- inferior izquierda
+		- inferior derecha
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Explorar alrededor de una casilla (3/3)
+
+- MUY IMPORTATE:
+	- En los **bordes** no todos los vecinos existen
+		- Antes de leer un vecino 
+			- Hay que verificar que **exista**: 
+				- No salirse de la matriz
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Posiciones válidas (1/2)
+
+- `matriz[fila][columna]`:
+	- El primer índice es la **fila**
+	- El segundo la **columna**
+- Cantidad de filas: `len(matriz)`
+- Cantidad de columnas: `len(matriz[0])`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Posiciones válidas (2/2)
+
+- Una posición `(fila, columna)` existe si:
+	- `0 <= fila < len(matriz)`
+	- `0 <= columna < len(matriz[0])`
+- En una matriz cuadrada de n × n: 
+	- `0 <= fila < n` y `0 <= columna < n`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Matriz de los ejemplo
+
+```python
+matriz = [
+    [1, 2, 3],  # Fila 0
+    [4, 5, 6],  # Fila 1
+    [7, 8, 9],  # Fila 2
+]
+
+n = len(matriz)  # 3 filas y 3 columnas
+```
+
+|        | Columna 0 | Columna 1 | Columna 2 |
+| ------ | --------- | --------- | --------- |
+| Fila 0 | 1 `(0,0)` | 2 `(0,1)` | 3 `(0,2)` |
+| Fila 1 | 4 `(1,0)` | 5 `(1,1)` | 6 `(1,2)` |
+| Fila 2 | 7 `(2,0)` | 8 `(2,1)` | 9 `(2,2)` |
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Salirse por abajo o a la derecha
+
+- Un índice **mayor o igual** que la cantidad de filas (o de columnas) no existe:
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 2, 1
+print(matriz[fila + 1][columna])  # Error: abajo de la última fila
+```
+
+```plaintext
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+```
+
+- Ocurre al mirar **abajo** desde la última fila o a la **derecha** desde la última columna
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### <i class="fas fa-exclamation-triangle"></i> Salirse por arriba o a la izquierda (1/2)
+
+- ¡No hay error! En Python, el índice `-1` es el **último** elemento de una lista:
+	- Arriba de la fila 0: 
+		- `fila - 1` es `-1` → se lee la **última fila**
+	- A la izquierda de la columna 0: 
+		- `columna - 1` es `-1` → se lee la **última columna**
+
+```python
+matriz = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+fila, columna = 0, 0
+print(matriz[fila - 1][columna])  # "Arriba" de (0, 0): lee (2, 0)
+print(matriz[fila][columna - 1])  # "Izquierda" de (0, 0): lee (0, 2)
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### <i class="fas fa-exclamation-triangle"></i> Salirse por arriba o a la izquierda (2/2)
+
+- ¡No hay error! En Python, el índice `-1` es el **último** elemento de una lista:
+	- Arriba de la fila 0: 
+		- `fila - 1` es `-1` → se lee la **última fila**
+	- A la izquierda de la columna 0: 
+		- `columna - 1` es `-1` → se lee la **última columna**
+
+```python
+matriz = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+fila, columna = 0, 0
+print(matriz[fila - 1][columna])  # "Arriba" de (0, 0): lee (2, 0)
+print(matriz[fila][columna - 1])  # "Izquierda" de (0, 0): lee (0, 2)
+```
+
+```plaintext
+7
+3
+```
+
+- El programa no falla, pero usa un vecino **que no existe**
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Regla de oro
+
+- Nunca acceder primero
+	- Siempre validar primero
+
+❌ Incorrecto:
+
+```python
+valor = matriz[fila][columna - 1]
+```
+
+✅ Correcto:
+
+```python
+if columna > 0:
+    valor = matriz[fila][columna - 1]
+```
+
+- Pasos: calcular la posición del vecino → verificar que exista → acceder solo si existe
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Los 8 vecinos de una casilla
+
+- Se obtienen sumando −1, 0 o +1 a la fila y a la columna
+
+|            | `columna - 1`        | `columna`  | `columna + 1`      |
+| ---------- | -------------------- | ---------- | ------------------ |
+| `fila - 1` | ↖ Superior izquierda | ↑ Arriba   | ↗ Superior derecha |
+| `fila`     | ← Izquierda          | 🟢 Casilla | → Derecha          |
+| `fila + 1` | ↙ Inferior izquierda | ↓ Abajo    | ↘ Inferior derecha |
+
+- **Cruz** (↑ ↓ ← →): cambia **un** índice · **Diagonal** (↖ ↗ ↙ ↘): cambian **los dos**
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Exploración en cruz
+
+- Cuatro vecinos; en cada uno cambia **un solo** índice → basta **una** condición
+
+<table border="1" style="border-collapse: collapse; width: 100%; text-align: center; font-size: 20px;">
+  <thead style="background-color: #d3d3d3;">
+    <tr>
+      <th style="color: black;">Vecino</th>
+      <th style="color: black;">Posición</th>
+      <th style="color: black;">Existe si (matriz n × n)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>↑ Arriba</td><td><code>(fila - 1, columna)</code></td><td><code>fila > 0</code></td></tr>
+    <tr><td>↓ Abajo</td><td><code>(fila + 1, columna)</code></td><td><code>fila &lt; n - 1</code></td></tr>
+    <tr><td>← Izquierda</td><td><code>(fila, columna - 1)</code></td><td><code>columna > 0</code></td></tr>
+    <tr><td>→ Derecha</td><td><code>(fila, columna + 1)</code></td><td><code>columna &lt; n - 1</code></td></tr>
+  </tbody>
+</table>
+
+- **Superior e inferior inmediatos** (↑ ↓): se valida la **fila**
+- **Laterales inmediatos** (← →): se valida la **columna**
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Cruz: validar antes de acceder
+
+- Primero la condición; el acceso va **dentro** del `if`
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+n = len(matriz)
+fila, columna = 1, 1
+if fila > 0:
+    print('Arriba:', matriz[fila - 1][columna])
+if fila < n - 1:
+    print('Abajo:', matriz[fila + 1][columna])
+if columna > 0:
+    print('Izquierda:', matriz[fila][columna - 1])
+if columna < n - 1:
+    print('Derecha:', matriz[fila][columna + 1])
+```
+
+```plaintext
+Arriba: 2
+Abajo: 8
+Izquierda: 4
+Derecha: 6
+```
+
+- `(1, 1)` es interior: existen sus 4 vecinos en cruz
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Cruz en una esquina
+
+- El mismo código con `fila, columna = 2, 2` (esquina inferior derecha) imprime:
+
+```plaintext
+Arriba: 6
+Izquierda: 8
+```
+
+|        | Columna 0 | Columna 1    | Columna 2    |
+| ------ | --------- | ------------ | ------------ |
+| Fila 0 | 1 `(0,0)` | 2 `(0,1)`    | 3 `(0,2)`    |
+| Fila 1 | 4 `(1,0)` | 5 `(1,1)`    | 🔵 6 `(1,2)` |
+| Fila 2 | 7 `(2,0)` | 🔵 8 `(2,1)` | 🟢 9 `(2,2)` |
+
+- 🟢 Casilla · 🔵 Vecinos en cruz que existen
+- Abajo (última fila) y derecha (última columna) no existen: sus `if` no se cumplen
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Exploración en diagonal
+
+- 4 vecinos; en cada uno cambian **los dos** índices → **dos** condiciones unidas con `and`
+
+<table border="1" style="border-collapse: collapse; width: 100%; text-align: center; font-size: 20px;">
+  <thead style="background-color: #d3d3d3;">
+    <tr>
+      <th style="color: black;">Vecino</th>
+      <th style="color: black;">Posición</th>
+      <th style="color: black;">Existe si (matriz n × n)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>↖ Superior izquierda</td><td><code>(fila - 1, columna - 1)</code></td><td><code>fila > 0 and columna > 0</code></td></tr>
+    <tr><td>↗ Superior derecha</td><td><code>(fila - 1, columna + 1)</code></td><td><code>fila > 0 and columna &lt; n - 1</code></td></tr>
+    <tr><td>↙ Inferior izquierda</td><td><code>(fila + 1, columna - 1)</code></td><td><code>fila &lt; n - 1 and columna > 0</code></td></tr>
+    <tr><td>↘ Inferior derecha</td><td><code>(fila + 1, columna + 1)</code></td><td><code>fila &lt; n - 1 and columna &lt; n - 1</code></td></tr>
+  </tbody>
+</table>
+
+- Cada condición une la de su fila (como ↑ o ↓) **y** la de su columna (como ← o →)
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Diagonal: validar antes de acceder
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+n = len(matriz)
+fila, columna = 1, 1
+if fila > 0 and columna > 0:
+    print('Superior izquierda:', matriz[fila - 1][columna - 1])
+if fila > 0 and columna < n - 1:
+    print('Superior derecha:', matriz[fila - 1][columna + 1])
+if fila < n - 1 and columna > 0:
+    print('Inferior izquierda:', matriz[fila + 1][columna - 1])
+if fila < n - 1 and columna < n - 1:
+    print('Inferior derecha:', matriz[fila + 1][columna + 1])
+```
+
+```plaintext
+Superior izquierda: 1
+Superior derecha: 3
+Inferior izquierda: 7
+Inferior derecha: 9
+```
+
+- `(1, 1)` es interior: existen sus 4 vecinos en diagonal
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Diagonal en una esquina
+
+- El mismo código con `fila, columna = 2, 0` (esquina inferior izquierda) imprime:
+
+```plaintext
+Superior derecha: 5
+```
+
+|        | Columna 0    | Columna 1    | Columna 2 |
+| ------ | ------------ | ------------ | --------- |
+| Fila 0 | 1 `(0,0)`    | 2 `(0,1)`    | 3 `(0,2)` |
+| Fila 1 | 4 `(1,0)`    | 🔵 5 `(1,1)` | 6 `(1,2)` |
+| Fila 2 | 🟢 7 `(2,0)` | 8 `(2,1)`    | 9 `(2,2)` |
+
+- 🟢 Casilla · 🔵 Vecinos en diagonal que existen
+- Última fila: sin diagonales inferiores · Columna 0: sin diagonales izquierdas → solo queda una
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### <i class="fas fa-exclamation-triangle"></i> Error típico: validar un solo índice
+
+- En una diagonal, validar solo la fila **no basta**
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 1, 0
+if fila > 0:  # Falta: and columna > 0
+    print('Superior izquierda:', matriz[fila - 1][columna - 1])
+```
+
+```plaintext
+Superior izquierda: 3
+```
+
+- `columna - 1` es `-1`: se leyó `(0, 2)`, que está al **otro lado** de la matriz
+- La diagonal superior izquierda de `(1, 0)` no existe: no debía imprimirse nada
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Bordes y esquinas
+
+- ¿Cuántos vecinos **existen**? (en cruz + en diagonal)
+
+|        | Columna 0         | Columna 1          | Columna 2         |
+| ------ | ----------------- | ------------------ | ----------------- |
+| Fila 0 | 🔴 Esquina: 2 + 1 | 🟡 Borde: 3 + 2    | 🔴 Esquina: 2 + 1 |
+| Fila 1 | 🟡 Borde: 3 + 2   | 🟢 Interior: 4 + 4 | 🟡 Borde: 3 + 2   |
+| Fila 2 | 🔴 Esquina: 2 + 1 | 🟡 Borde: 3 + 2    | 🔴 Esquina: 2 + 1 |
+
+- Fila 0: sin ↑ ↖ ↗ · Última fila: sin ↓ ↙ ↘
+- Columna 0: sin ← ↖ ↙ · Última columna: sin → ↗ ↘
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Solo algunos vecinos
+
+- Muchos problemas usan solo una parte de la cruz o de las diagonales
+
+<table border="1" style="border-collapse: collapse; width: 100%; text-align: center; font-size: 20px;">
+  <thead style="background-color: #d3d3d3;">
+    <tr>
+      <th style="color: black;">Se pide</th>
+      <th style="color: black;">Vecinos</th>
+      <th style="color: black;">Existe si</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Laterales inmediatos</td><td>← izquierda · → derecha</td><td><code>columna > 0</code> · <code>columna &lt; n - 1</code></td></tr>
+    <tr><td>Superior e inferior inmediatos</td><td>↑ arriba · ↓ abajo</td><td><code>fila > 0</code> · <code>fila &lt; n - 1</code></td></tr>
+    <tr><td>Diagonales superiores</td><td>↖ · ↗</td><td><code>fila > 0 and columna > 0</code> · <code>fila > 0 and columna &lt; n - 1</code></td></tr>
+    <tr><td>Diagonales inferiores</td><td>↙ · ↘</td><td><code>fila &lt; n - 1 and columna > 0</code> · <code>fila &lt; n - 1 and columna &lt; n - 1</code></td></tr>
+  </tbody>
+</table>
+
+- "Superior" e "inferior" cambian la **fila**; "izquierda" y "derecha", la **columna**
+- Matriz no cuadrada: la fila se compara con `len(matriz)` y la columna con `len(matriz[0])`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Validar y acceder en una sola condición
+
+- `and` evalúa de izquierda a derecha y se detiene en el primer `False`
+	- Si la validación va **primero**, el acceso solo ocurre cuando la posición existe
+
+```python
+matriz = [ [0, 1, 0], [1, 0, 0], [0, 0, 1] ]
+n = len(matriz)
+fila, columna = 1, 2
+print(columna < n - 1 and matriz[fila][columna + 1] == 0)  # ✅
+print(matriz[fila][columna + 1] == 0 and columna < n - 1)  # ❌
+```
+
+```plaintext
+False
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### ¿Qué pasa fuera de la matriz?
+
+- Depende del problema; hay que decidirlo de forma explícita:
+	- **No cuenta**: el vecino no existe y se ignora (ej. contar unos alrededor)
+	- **Bloqueado**: se trata como una casilla ocupada (ej. buscar un asiento libre al lado)
+- Libre: existe **y** está vacía
+
+```python
+libre_izquierda = columna > 0 and sala[fila][columna - 1] == 0
+```
+
+- Bloqueada: no existe **o** está ocupada
+
+```python
+bloqueada_izquierda = columna == 0 or sala[fila][columna - 1] != 0
+```
+
+- `or` también se detiene: si `columna == 0`, no se accede a la matriz
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Ejemplo: ¿hay un asiento libre al lado?
+
+- Laterales inmediatos en una sala de 2 filas × 3 columnas: `0` = libre, `1` = ocupado
+- Fuera de la sala no hay asiento: cuenta como **no libre**
+
+```python
+def tiene_libre_al_lado(sala, fila, columna):
+    columnas = len(sala[0])
+    izquierda = columna > 0 and sala[fila][columna - 1] == 0
+    derecha = columna < columnas - 1 and sala[fila][columna + 1] == 0
+    return izquierda or derecha
+
+sala = [[1, 0, 1],
+        [1, 1, 0]]
+
+print(tiene_libre_al_lado(sala, 0, 0))  # → True
+print(tiene_libre_al_lado(sala, 1, 0))  # → False
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Recorrer la matriz y explorar
+
+- Hay **dos** límites que cuidar:
+	- El del **recorrido**: `fila` y `columna` nunca se salen de la matriz
+	- El de la **exploración**: cada vecino se valida antes de leerlo
+
+```python
+matriz = [ [1, 2], [3, 4], [5, 6] ]
+fila = len(matriz) - 1  # De abajo hacia arriba
+while fila >= 0:
+    print(matriz[fila])
+    fila -= 1
+```
+
+```plaintext
+[5, 6]
+[3, 4]
+[1, 2]
+```
+
+- <i class="fas fa-exclamation-triangle"></i> Con `while fila > 0` la fila 0 no se visita
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Ejemplo: ¿vecino igual en cruz?
+
+- Explora **una** casilla: una condición por vecino, con la validación **primero**
+
+```python
+def tiene_igual_en_cruz(matriz, fila, columna):
+    n = len(matriz)
+    valor = matriz[fila][columna]
+    arriba = fila > 0 and matriz[fila - 1][columna] == valor
+    abajo = fila < n - 1 and matriz[fila + 1][columna] == valor
+    izquierda = columna > 0 and matriz[fila][columna - 1] == valor
+    derecha = columna < n - 1 and matriz[fila][columna + 1] == valor
+    return arriba or abajo or izquierda or derecha
+
+matriz = [[1, 1, 2], [3, 4, 5], [6, 4, 8]]
+print(tiene_igual_en_cruz(matriz, 0, 0))  # → True
+print(tiene_igual_en_cruz(matriz, 2, 2))  # → False
+```
+
+- `(0, 0)` tiene a su derecha otro 1; `(2, 2)` vale 8 y sus vecinos en cruz son 5 y 4
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Detenerse en la primera que cumpla
+
+- Recorrido **parcial**: cada ciclo lleva su **límite** y `not encontrado`
+
+```python
+def primera_con_igual_en_cruz(matriz):
+    n = len(matriz)
+    resultado = (None, None)
+    encontrado = False
+    fila = n - 1                  # De abajo hacia arriba
+    while fila >= 0 and not encontrado:
+        columna = 0               # De izquierda a derecha
+        while columna < n and not encontrado:
+            if tiene_igual_en_cruz(matriz, fila, columna):
+                resultado = (fila, columna)
+                encontrado = True
+            columna += 1
+        fila -= 1
+    return resultado
+```
+
+- Con la matriz anterior: `(2, 1)`, que se revisa antes que `(0, 0)` (también cumple)
+- Con `[[1, 2], [3, 4]]`: `(None, None)`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Resumen
+
+<table border="1" style="border-collapse: collapse; width: 100%; text-align: center; font-size: 20px;">
+  <thead style="background-color: #d3d3d3;">
+    <tr>
+      <th style="color: black;">Situación</th>
+      <th style="color: black;">Qué hacer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>¿Existe <code>(fila, columna)</code>?</td><td><code>0 &lt;= fila &lt; len(matriz)</code> y <code>0 &lt;= columna &lt; len(matriz[0])</code></td></tr>
+    <tr><td>Índice mayor o igual al tamaño</td><td><code>IndexError</code>: validar antes de acceder</td></tr>
+    <tr><td>Índice <code>-1</code></td><td>No hay error, pero lee el otro extremo: validar antes</td></tr>
+    <tr><td>Vecino en cruz</td><td><b>Una</b> condición: la de la fila (↑ ↓) o la de la columna (← →)</td></tr>
+    <tr><td>Vecino en diagonal</td><td><b>Dos</b> condiciones con <code>and</code>: la de la fila y la de la columna</td></tr>
+    <tr><td>Validar y acceder juntos</td><td>La validación primero: <code>columna > 0 and matriz[fila][columna - 1] == 0</code></td></tr>
+    <tr><td>Fuera de la matriz</td><td>Decidir si no cuenta o si se trata como bloqueado</td></tr>
+    <tr><td>Muchos vecinos</td><td>Lista de desplazamientos y <code>es_valida()</code></td></tr>
+    <tr><td>Recorrer de abajo hacia arriba</td><td><code>while fila >= 0</code> (no <code>fila > 0</code>) o <code>range(n - 1, -1, -1)</code></td></tr>
+    <tr><td>Detenerse al encontrar</td><td>En los dos ciclos: límite <code>and not encontrado</code></td></tr>
+  </tbody>
+</table>
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Recorrer solo un bloque
+
+- Filas `f1` a `f2` y columnas `c1` a `c2`: `range(f1, f2 + 1)` y `range(c1, c2 + 1)`
+- El orden de los índices importa: `matriz[fila][columna]`
+	- `matriz[columna][fila]` lee otra zona (o se sale de una matriz no cuadrada)
+
+```python
+matriz = [[1, 2, 3, 4],
+          [5, 6, 7, 8],
+          [9, 10, 11, 12]]
+
+suma = 0
+for fila in range(1, 3):         # Filas 1 y 2
+    for columna in range(2, 4):  # Columnas 2 y 3
+        suma += matriz[fila][columna]
+
+print(suma)  # → 38
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Validar etiquetas antes de buscarlas
+
+- Si las filas o columnas tienen nombres (en listas aparte), `lista.index(x)` da su índice
+- Si `x` no está → `ValueError`: validar primero con `in`
+
+```python
+meses = ['ene', 'feb', 'mar']
+print('abr' in meses, meses.index('feb'))
+print(meses.index('abr'))
+```
+
+```plaintext
+False 1
+Traceback (most recent call last):
+  ...
+ValueError: 'abr' is not in list
+```
+
+- Patrón: `if mes in meses:` y, dentro, `columna = meses.index(mes)`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### <i class="fas fa-question-circle"></i> Pongamos a prueba lo aprendido
+
+- En cada pregunta: ¿cuál es el resultado de ejecutar el código?
+	- Si hay opciones: ¿cuál es la correcta?
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta I
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 0, 2
+print(matriz[fila - 1][columna], matriz[fila + 1][columna])
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta I - Solución
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 0, 2
+print(matriz[fila - 1][columna], matriz[fila + 1][columna])
+```
+
+```plaintext
+9 6
+```
+
+- `fila - 1` es `-1`: se leyó `(2, 2)`, en la última fila, sin ningún error
+- `(0, 2)` está en la fila 0: no tiene vecino arriba; faltó validar `fila > 0`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta II
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 1, 2
+print(matriz[fila][columna - 1], matriz[fila][columna + 1])
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta II - Solución
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 1, 2
+print(matriz[fila][columna - 1], matriz[fila][columna + 1])
+```
+
+```plaintext
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+```
+
+- `columna + 1` es 3 y esa columna no existe: faltó validar `columna < n - 1`
+- No se imprime nada, ni siquiera el 5: el error ocurre antes de imprimir
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta III
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+n = len(matriz)
+fila, columna = 1, 0
+suma = 0
+if fila > 0:
+    suma += matriz[fila - 1][columna]
+if fila < n - 1:
+    suma += matriz[fila + 1][columna]
+if columna > 0:
+    suma += matriz[fila][columna - 1]
+if columna < n - 1:
+    suma += matriz[fila][columna + 1]
+print(suma)
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta III - Solución
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+n = len(matriz)
+fila, columna = 1, 0
+suma = 0
+if fila > 0:
+    suma += matriz[fila - 1][columna]
+if fila < n - 1:
+    suma += matriz[fila + 1][columna]
+if columna > 0:
+    suma += matriz[fila][columna - 1]
+if columna < n - 1:
+    suma += matriz[fila][columna + 1]
+print(suma)
+```
+
+```plaintext
+13
+```
+
+- `(1, 0)` está en la columna 0: existen arriba (1), abajo (7) y derecha (5); la izquierda no
+- Sin el `if` de la izquierda no habría error: se sumaría `matriz[1][-1]` (6) y daría 19
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta IV
+
+- ¿Cuál condición valida el vecino **superior derecho** de `(fila, columna)` en una matriz n × n?
+
+- a) `fila > 0 and columna < n - 1`
+- b) `fila < n - 1 and columna > 0`
+- c) `fila > 0 or columna < n - 1`
+- d) `fila > 0`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta IV - Solución
+
+- Respuesta: **a)**
+- Superior: `fila - 1` debe existir → `fila > 0`
+- Derecha: `columna + 1` debe existir → `columna < n - 1`
+- b) valida el vecino inferior izquierdo · c) con `or` basta que se cumpla una de las dos
+- d) no valida la columna: en la última columna, `columna + 1` genera `IndexError`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta V
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+n = len(matriz)
+fila, columna = 1, 2
+if fila < n - 1:
+    print(matriz[fila + 1][columna + 1])
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta V - Solución
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+n = len(matriz)
+fila, columna = 1, 2
+if fila < n - 1:
+    print(matriz[fila + 1][columna + 1])
+```
+
+```plaintext
+Traceback (most recent call last):
+  ...
+IndexError: list index out of range
+```
+
+- La diagonal inferior derecha cambia la fila **y** la columna
+- Se validó la fila, pero `columna + 1` es 3: faltó `and columna < n - 1`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta VI
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 0, 1
+if columna > 0:
+    print(matriz[fila - 1][columna - 1])
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta VI - Solución
+
+```python
+matriz = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]
+fila, columna = 0, 1
+if columna > 0:
+    print(matriz[fila - 1][columna - 1])
+```
+
+```plaintext
+7
+```
+
+- `fila - 1` es `-1`: se leyó `(2, 0)`, al otro extremo de la matriz, sin ningún error
+- La diagonal superior izquierda de `(0, 1)` no existe: faltó `fila > 0 and`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta VII
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+campo = [ [1, 0, 1], [0, 1, 0], [1, 1, 0] ]
+n = len(campo)
+fila, columna = 1, 2
+cruz = [ (-1, 0), (1, 0), (0, -1), (0, 1) ]
+diagonales = [ (-1, -1), (-1, 1), (1, -1), (1, 1) ]
+unos = 0
+for dfila, dcol in cruz + diagonales:
+    f, c = fila + dfila, columna + dcol
+    if 0 <= f < n and 0 <= c < n and campo[f][c] == 1:
+        unos += 1
+print(unos)
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta VII - Solución
+
+```python
+campo = [ [1, 0, 1], [0, 1, 0], [1, 1, 0] ]
+n = len(campo)
+fila, columna = 1, 2
+cruz = [ (-1, 0), (1, 0), (0, -1), (0, 1) ]
+diagonales = [ (-1, -1), (-1, 1), (1, -1), (1, 1) ]
+unos = 0
+for dfila, dcol in cruz + diagonales:
+    f, c = fila + dfila, columna + dcol
+    if 0 <= f < n and 0 <= c < n and campo[f][c] == 1:
+        unos += 1
+print(unos)
+```
+
+```plaintext
+3
+```
+
+- `(1, 2)` está en la última columna: solo existen 5 de sus 8 vecinos
+- Son 1: arriba `(0, 2)`, izquierda `(1, 1)` e inferior izquierda `(2, 1)`
+- Sin `0 <= c < n`, el vecino `(1, 3)` generaría `IndexError`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta VIII
+
+- En una matriz de 4 × 4, ¿cuántos vecinos en cruz y cuántos en diagonal **existen** para la casilla `(0, 2)`?
+
+- a) 3 en cruz y 2 en diagonal
+- b) 4 en cruz y 4 en diagonal
+- c) 3 en cruz y 4 en diagonal
+- d) 2 en cruz y 2 en diagonal
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta VIII - Solución
+
+- Respuesta: **a)**
+- Está en la fila 0: no existen arriba, superior izquierda ni superior derecha
+- La columna 2 no es un borde de una matriz de 4 × 4: existen izquierda y derecha
+- En cruz: abajo, izquierda y derecha · En diagonal: inferior izquierda e inferior derecha
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta IX
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+sala = [ [0, 0, 0], [1, 0, 1] ]
+fila, columna = 0, 0
+bloqueada_izquierda = columna == 0 or sala[fila][columna - 1] != 0
+bloqueada_derecha = columna == len(sala[0]) - 1 or sala[fila][columna + 1] != 0
+print(bloqueada_izquierda, bloqueada_derecha)
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta IX - Solución
+
+```python
+sala = [ [0, 0, 0], [1, 0, 1] ]
+fila, columna = 0, 0
+bloqueada_izquierda = columna == 0 or sala[fila][columna - 1] != 0
+bloqueada_derecha = columna == len(sala[0]) - 1 or sala[fila][columna + 1] != 0
+print(bloqueada_izquierda, bloqueada_derecha)
+```
+
+```plaintext
+True False
+```
+
+- A la izquierda de `(0, 0)` no hay asiento: `columna == 0` es `True` y `or` no accede a la sala
+- Sin esa condición se leería `sala[0][-1]`, que es 0: ¡diría que hay un asiento libre!
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta X
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [5, 1, 5], [2, 9, 8], [7, 4, 7] ]
+resultado = (None, None)
+encontrado = False
+fila = len(matriz) - 1
+while fila >= 0 and not encontrado:
+    columna = 0
+    while columna < len(matriz) and not encontrado:
+        if fila > 0 and columna > 0:
+            if matriz[fila - 1][columna - 1] > matriz[fila][columna]:
+                resultado = (fila, columna)
+                encontrado = True
+        columna += 1
+    fila -= 1
+print(resultado)
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta X - Solución
+
+```python
+matriz = [ [5, 1, 5], [2, 9, 8], [7, 4, 7] ]
+resultado = (None, None)
+encontrado = False
+fila = len(matriz) - 1
+while fila >= 0 and not encontrado:
+    columna = 0
+    while columna < len(matriz) and not encontrado:
+        if fila > 0 and columna > 0:
+            if matriz[fila - 1][columna - 1] > matriz[fila][columna]:
+                resultado = (fila, columna)
+                encontrado = True
+        columna += 1
+    fila -= 1
+print(resultado)
+```
+
+```plaintext
+(2, 2)
+```
+
+- Diagonal superior izquierda: `(2, 0)` no la tiene · `(2, 1)`: 2 < 4 · `(2, 2)`: 9 > 7
+- Sin validar, `(2, 0)` se compararía con `matriz[1][-1]` (8 > 7): ¡daría `(2, 0)`!
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta XI
+
+- ¿Cuál es el resultado de ejecutar el siguiente código?
+
+```python
+matriz = [ [1, 0], [0, 0], [0, 0] ]
+fila = len(matriz) - 1
+encontrado = False
+while fila > 0 and not encontrado:
+    if matriz[fila][0] == 1:
+        encontrado = True
+    fila -= 1
+print(encontrado)
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+### Pregunta XI - Solución
+
+```python
+matriz = [ [1, 0], [0, 0], [0, 0] ]
+fila = len(matriz) - 1
+encontrado = False
+while fila > 0 and not encontrado:
+    if matriz[fila][0] == 1:
+        encontrado = True
+    fila -= 1
+print(encontrado)
+```
+
+```plaintext
+False
+```
+
+- Con `fila > 0` la fila 0 no se revisa, y el 1 está justamente ahí
+- Con `while fila >= 0 and not encontrado` imprime `True`
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-light-background drop" data-background-color="#f8f8f8" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+<i class="fas fa-question-circle fa-2x fa-spin fa-4x"></i>
+
+<br>
+<br>
+
+ [<i class="fas fa-home  fa-3x"></i>](https://eerosales24.github.io/iph_2026_20/#)
+</div></script></section></div>
+    </div>
+
+    <script src="dist/reveal.js"></script>
+
+    <script src="plugin/markdown/markdown.js"></script>
+    <script src="plugin/highlight/highlight.js"></script>
+    <script src="plugin/zoom/zoom.js"></script>
+    <script src="plugin/notes/notes.js"></script>
+    <script src="plugin/math/math.js"></script>
+	<script src="plugin/mermaid/mermaid.js"></script>
+	<script src="plugin/chart/chart.min.js"></script>
+	<script src="plugin/chart/plugin.js"></script>
+	<script src="plugin/customcontrols/plugin.js"></script>
+
+    <script>
+      function extend() {
+        var target = {};
+        for (var i = 0; i < arguments.length; i++) {
+          var source = arguments[i];
+          for (var key in source) {
+            if (source.hasOwnProperty(key)) {
+              target[key] = source[key];
+            }
+          }
+        }
+        return target;
+      }
+
+	  function isLight(color) {
+		let hex = color.replace('#', '');
+
+		// convert #fff => #ffffff
+		if(hex.length == 3){
+			hex = `${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`;
+		}
+
+		const c_r = parseInt(hex.substr(0, 2), 16);
+		const c_g = parseInt(hex.substr(2, 2), 16);
+		const c_b = parseInt(hex.substr(4, 2), 16);
+		const brightness = ((c_r * 299) + (c_g * 587) + (c_b * 114)) / 1000;
+		return brightness > 155;
+	}
+
+	var bgColor = getComputedStyle(document.documentElement).getPropertyValue('--r-background-color').trim();
+	var isLight = isLight(bgColor);
+
+	if(isLight){
+		document.body.classList.add('has-light-background');
+	} else {
+		document.body.classList.add('has-dark-background');
+	}
+
+      // default options to init reveal.js
+      var defaultOptions = {
+        controls: true,
+        progress: true,
+        history: true,
+        center: true,
+        transition: 'default', // none/fade/slide/convex/concave/zoom
+        plugins: [
+          RevealMarkdown,
+          RevealHighlight,
+          RevealZoom,
+          RevealNotes,
+          RevealMath.MathJax3,
+		  RevealMermaid,
+		  RevealChart,
+		  RevealCustomControls,
+        ],
+
+
+    	allottedTime: 120 * 1000,
+
+		mathjax3: {
+			mathjax: 'plugin/math/mathjax/tex-mml-chtml.js',
+		},
+		markdown: {
+		  gfm: true,
+		  mangle: true,
+		  pedantic: false,
+		  smartLists: false,
+		  smartypants: false,
+		},
+
+		mermaid: {
+			theme: isLight ? 'default' : 'dark',
+		},
+
+		customcontrols: {
+			controls: [
+			]
+		},
+      };
+
+      // options from URL query string
+      var queryOptions = Reveal().getQueryHash() || {};
+
+      var options = extend(defaultOptions, {"width":960,"height":700,"margin":"0.025","minScale":"0.1","maxScale":"2.0","controls":"true","controlsLayout":"bottom-right","progress":"true","slideNumber":"true","center":"false","transition":"slide","transitionSpeed":"default"}, queryOptions);
+    </script>
+
+    <script>
+      Reveal.initialize(options);
+    </script>
+  </body>
+
+  <!-- created with Advanced Slides -->
+</html>
